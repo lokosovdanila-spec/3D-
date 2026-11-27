@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111310">
+  <meta name="description" content="Практическое обучение Unreal Engine: Blueprints, синематики, Level Art, автоматизация и поиск клиентов.">
+  <title>3D-практикум — от Blueprints до Level Art</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--ink:#111310;--paper:#f3f2ec;--muted:#a5a69d;--lime:#d5ff57;--line:rgba(243,242,236,.15);--panel:#1a1c18;--white:#fff}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--ink);color:var(--paper);font-family:Manrope,Arial,sans-serif;line-height:1.55}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1160px,calc(100% - 48px));margin:auto}
+    .mono,.eyebrow,.tag,.nav{font-family:'DM Mono',monospace;letter-spacing:.055em;text-transform:uppercase}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:#c9c9c1}
+    .brand{display:flex;align-items:center;gap:11px;color:var(--paper);font-weight:500}
+    .brand-mark{display:grid;place-items:center;width:30px;height:30px;background:var(--lime);color:var(--ink);font-weight:800;border-radius:50%;font-family:Manrope,sans-serif;font-size:14px}
+    .nav-links{display:flex;gap:29px}.nav-links a:hover{color:var(--lime)}
+    .nav-cta{color:var(--lime);border:1px solid rgba(213,255,87,.55);padding:10px 14px;border-radius:3px}
+    .hero{min-height:610px;display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:75px 0 84px;position:relative}
+    .eyebrow{font-size:11px;color:var(--lime);display:flex;align-items:center;gap:10px}
+    .eyebrow:before{content:'';width:23px;height:1px;background:var(--lime)}
+    h1{font-size:clamp(44px,6.8vw,83px);line-height:.99;letter-spacing:-.065em;margin:24px 0 24px;max-width:740px}
+    h1 em{font-style:normal;color:var(--lime)}
+    .hero-copy{max-width:550px;color:#c2c3bb;font-size:17px;line-height:1.7}
+    .actions{display:flex;gap:12px;align-items:center;margin-top:31px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 20px;border-radius:3px;background:var(--lime);color:#171910;font-weight:800;font-size:13px;transition:transform .2s,background .2s}
+    .btn:hover{transform:translateY(-2px);background:#e2ff8a}
+    .text-link{font-size:13px;color:#dadbd3;padding:12px 8px}.text-link span{color:var(--lime);margin-left:6px}
+    .hero-visual{min-height:400px;position:relative;display:grid;place-items:center;isolation:isolate}
+    .hero-visual:before{content:'';position:absolute;inset:8% 3%;border:1px solid rgba(213,255,87,.2);transform:rotate(-7deg);z-index:-1}
+    .visual-grid{position:absolute;inset:12% 5%;background-image:linear-gradient(rgba(213,255,87,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(213,255,87,.08) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);z-index:-1}
+    .scene{width:min(100%,430px);aspect-ratio:1.15;border:1px solid rgba(213,255,87,.35);background:radial-gradient(ellipse at 50% 82%,rgba(213,255,87,.18),transparent 57%),linear-gradient(145deg,#20231d,#121410 70%);position:relative;overflow:hidden;clip-path:polygon(9% 0,100% 0,100% 86%,88% 100%,0 100%,0 13%)}
+    .scene:before{content:'UNREAL ENGINE / STUDY 01';position:absolute;left:20px;top:17px;color:#b2b7a1;font:10px 'DM Mono',monospace;letter-spacing:.09em}
+    .scene:after{content:'01—03';position:absolute;right:20px;bottom:17px;color:var(--lime);font:11px 'DM Mono',monospace}
+    .hill{position:absolute;bottom:0;width:140%;height:45%;left:-20%;background:#252a1e;border:1px solid rgba(213,255,87,.26);transform:skewY(-15deg);border-radius:50% 50% 0 0}
+    .hill.h2{bottom:-18%;left:14%;background:#191d17;transform:skewY(16deg);height:45%}
+    .portal{position:absolute;width:112px;height:193px;left:50%;top:25%;transform:translateX(-50%);border:2px solid var(--lime);border-bottom:0;border-radius:60px 60px 0 0;box-shadow:0 0 40px rgba(213,255,87,.22),inset 0 0 35px rgba(213,255,87,.12)}
+    .portal:after{content:'';position:absolute;inset:12px 11px 0;border:1px solid rgba(213,255,87,.45);border-bottom:0;border-radius:50px 50px 0 0}
+    .tree{position:absolute;bottom:18%;width:4px;height:78px;background:#acb980;transform-origin:bottom}
+    .tree:before,.tree:after{content:'';position:absolute;bottom:24px;width:36px;height:18px;background:#82915c;border-radius:100% 0 100% 0;transform:rotate(-34deg);left:-31px}
+    .tree:after{bottom:43px;left:0;transform:rotate(14deg) scale(.8)}
+    .tree.t1{left:19%;transform:scale(.72)}.tree.t2{right:18%;transform:scale(1.05)}.tree.t3{right:28%;transform:scale(.6)}
+    .crosshair{position:absolute;right:0;top:12%;width:42px;height:42px;border:1px solid var(--lime);border-radius:50%;opacity:.7}
+    .crosshair:before,.crosshair:after{content:'';position:absolute;background:var(--lime)}.crosshair:before{width:56px;height:1px;left:-8px;top:20px}.crosshair:after{height:56px;width:1px;top:-8px;left:20px}
+    .scroll-note{position:absolute;bottom:28px;left:0;display:flex;align-items:center;gap:12px;color:#818379;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+    .scroll-note:before{content:'';height:35px;width:1px;background:var(--lime)}
+    .ticker{border-block:1px solid var(--line);overflow:hidden;color:var(--lime);font:11px 'DM Mono',monospace;text-transform:uppercase;white-space:nowrap;padding:15px 0;letter-spacing:.08em}
+    .ticker span{margin:0 25px}.ticker b{color:#73776a;font-weight:400}
+    section{padding:100px 0}
+    .section-head{display:grid;grid-template-columns:.7fr 1.3fr;gap:30px;align-items:start;margin-bottom:44px}
+    .section-head h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.06em;line-height:1.02;margin:0;max-width:760px}
+    .section-head p{color:#aeb0a6;margin:9px 0 0;max-width:430px;font-size:15px}
+    .eyebrow.num{color:#85897c}.eyebrow.num:before{display:none}
+    .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .track{background:var(--panel);border:1px solid var(--line);padding:27px 26px 30px;min-height:375px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+    .track:hover{border-color:rgba(213,255,87,.6);transform:translateY(-4px)}
+    .track:after{content:attr(data-num);position:absolute;right:19px;top:2px;font-size:104px;font-weight:800;color:rgba(255,255,255,.025);letter-spacing:-.1em}
+    .tag{font-size:10px;color:var(--lime)}
+    .track h3{font-size:27px;letter-spacing:-.04em;margin:44px 0 12px;line-height:1.1}
+    .track p{font-size:14px;color:#aeb0a6;margin:0 0 23px;max-width:310px}
+    .track ul{padding:0;margin:auto 0 0;list-style:none;border-top:1px solid var(--line)}
+    .track li{padding:11px 0 0;font-size:12px;color:#d6d7ce;display:flex;gap:10px;align-items:flex-start}
+    .track li:before{content:'↗';color:var(--lime);font-family:'DM Mono',monospace}
+    .track-footer{font:10px 'DM Mono',monospace;color:#777b70;margin-top:20px;text-transform:uppercase}
+    .automation{background:var(--paper);color:var(--ink);padding:90px 0}
+    .automation .eyebrow{color:#60664e}.automation .eyebrow:before{background:#60664e}
+    .automation-grid{display:grid;grid-template-columns:1fr .9fr;gap:80px;align-items:center}
+    .automation h2{font-size:clamp(36px,5.3vw,64px);line-height:.99;letter-spacing:-.065em;margin:21px 0}
+    .automation-copy{color:#54564f;max-width:500px;font-size:15px}
+    .automation-list{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid rgba(17,19,16,.2)}
+    .automation-list li{display:grid;grid-template-columns:35px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid rgba(17,19,16,.2);font-size:14px;font-weight:700}
+    .automation-list span{font:11px 'DM Mono',monospace;color:#727568;padding-top:3px}
+    .workflow{padding:24px;background:#e8e8df;border:1px solid rgba(17,19,16,.16);position:relative}
+    .workflow-top{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;color:#707467;text-transform:uppercase;padding-bottom:17px;border-bottom:1px solid rgba(17,19,16,.15)}
+    .node{display:flex;gap:13px;align-items:center;margin:15px 0;background:#f5f5ef;border:1px solid rgba(17,19,16,.16);padding:14px}
+    .node-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;background:var(--ink);color:var(--lime);font:12px 'DM Mono',monospace}
+    .node strong{display:block;font-size:12px}.node small{display:block;color:#74776b;font-size:10px;margin-top:2px}
+    .wire{height:18px;width:1px;background:#8f947d;margin:-15px 0 -15px 29px;position:relative;z-index:1}
+    .wire:after{content:'↓';position:absolute;bottom:-8px;left:-4px;color:#71775d;font-size:10px}
+    .workflow-label{margin-top:17px;font:10px 'DM Mono',monospace;color:#73766b;display:flex;justify-content:space-between}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .soft-card{padding:34px;background:var(--panel);border:1px solid var(--line)}
+    .soft-card h3{font-size:25px;letter-spacing:-.04em;margin:18px 0 8px}
+    .soft-card>p{color:#aeb0a6;font-size:14px;margin:0 0 24px;max-width:430px}
+    .questions{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+    .questions li{padding:13px 0;border-bottom:1px solid var(--line);font-size:13px;color:#e0e1d8;display:flex;gap:11px}
+    .questions li:before{content:'+';color:var(--lime);font:14px 'DM Mono',monospace}
+    .community{background:#20231c;border:1px solid rgba(213,255,87,.28);padding:48px;display:grid;grid-template-columns:1fr 1.1fr;gap:45px;align-items:center}
+    .community h2{font-size:clamp(32px,4.4vw,51px);line-height:1;letter-spacing:-.06em;margin:18px 0}
+    .community p{color:#b2b5a9;font-size:14px;max-width:370px}
+    .benefits{list-style:none;margin:0;padding:0}
+    .benefits li{padding:17px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:34px 1fr;gap:13px;align-items:start}
+    .benefits li:first-child{border-top:1px solid var(--line)}
+    .benefit-num{font:11px 'DM Mono',monospace;color:var(--lime);padding-top:3px}
+    .benefits strong{display:block;font-size:14px}.benefits small{display:block;color:#999d90;font-size:12px;margin-top:3px}
+    .final{padding:78px 0 84px;border-top:1px solid var(--line);text-align:center}
+    .final h2{font-size:clamp(37px,6vw,70px);letter-spacing:-.07em;line-height:1;margin:18px auto;max-width:850px}
+    .final p{color:#aeb0a6;max-width:510px;margin:0 auto 27px;font-size:14px}
+    footer{border-top:1px solid var(--line);padding:20px 0 27px;color:#777b70;font:10px 'DM Mono',monospace;text-transform:uppercase;display:flex;justify-content:space-between}
+    @media(max-width:800px){.nav-links{display:none}.hero{grid-template-columns:1fr;gap:30px;padding-top:56px}.hero-visual{min-height:330px}.scene{max-width:390px}.scroll-note{display:none}.section-head{grid-template-columns:1fr;gap:15px}.tracks{grid-template-columns:1fr}.track{min-height:300px}.track h3{margin-top:29px}.automation-grid{grid-template-columns:1fr;gap:35px}.community{grid-template-columns:1fr;gap:18px;padding:33px}.two-col{grid-template-columns:1fr}section{padding:75px 0}}
+    @media(max-width:480px){.wrap{width:min(100% - 32px,1160px)}.nav{height:64px}.nav-cta{padding:8px 10px;font-size:9px}.hero{padding:46px 0 55px}h1{font-size:49px}.hero-copy{font-size:15px}.hero-visual{min-height:280px}.scene{width:100%}.portal{height:155px;width:91px}.track{padding:23px}.automation{padding:68px 0}.workflow{padding:16px}.soft-card{padding:25px}.community{padding:25px}.final{padding:65px 0}footer{font-size:9px;gap:14px;flex-wrap:wrap}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#top" aria-label="3D-практикум — на главную"><span class="brand-mark">3D</span><span>ПРАКТИКУМ<br>UNREAL ENGINE</span></a>
+    <nav class="nav-links" aria-label="Основная навигация"><a href="#program">Программа</a><a href="#automation">Навыки</a><a href="#career">Карьера</a><a href="#support">Поддержка</a></nav>
+    <a class="nav-cta" href="#program">Изучить программу ↘</a>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">3D / REALTIME / CAREER</div>
+        <h1>Собирай миры.<br><em>Оживляй</em> их.</h1>
+        <p class="hero-copy">Практическое обучение 3D и Unreal Engine: от первых Blueprints до кинематографичных сцен и полноценного Level Art.</p>
+        <div class="actions"><a class="btn" href="#program">Выбрать направление <span>↘</span></a><a class="text-link" href="#career">И про работу тоже <span>→</span></a></div>
+      </div>
+      <div class="hero-visual" aria-label="Стилизованная сцена Unreal Engine с порталом и деревьями" role="img">
+        <div class="visual-grid"></div><div class="crosshair"></div>
+        <div class="scene"><div class="portal"></div><div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="hill"></div><div class="hill h2"></div></div>
+      </div>
+      <div class="scroll-note">Листай, чтобы узнать программу</div>
+    </div>
+    <div class="ticker"><span>BLUEPRINTS</span><b>✳</b><span>CINEMATICS</span><b>✳</b><span>LEVEL ART</span><b>✳</b><span>PCG</span><b>✳</b><span>CAREER SKILLS</span><b>✳</b><span>BLUEPRINTS</span></div>
+
+    <section class="wrap" id="program">
+      <div class="section-head">
+        <div class="eyebrow num">01 / НАПРАВЛЕНИЯ</div>
+        <div><h2>Выбери точку старта.<br>Построй следующий уровень.</h2><p>Три направления для разного опыта — от знакомства с логикой Unreal Engine до повышения квалификации в Level Art.</p></div>
+      </div>
+      <div class="tracks">
+        <article class="track" data-num="01"><div class="tag">С НУЛЯ · ОСНОВА</div><h3>Blueprints<br>для начинающих</h3><p>Разберись с визуальным программированием и научись добавлять интерактивность в сцену.</p><ul><li>Логика и связи между узлами</li><li>События и взаимодействия</li><li>Интерактивная сцена в Unreal Engine</li></ul><div class="track-footer">НАЧНИ С БАЗЫ</div></article>
+        <article class="track" data-num="02"><div class="tag">ЕСТЬ ОПЫТ · РОСТ</div><h3>Синематики<br>и развитие навыков</h3><p>Для тех, кто уже работает в 3D и хочет расширить знания и научиться собирать выразительные сцены.</p><ul><li>Постановка кадра и работа с камерой</li><li>Атмосфера, свет и движение</li><li>Сборка готовой синематики</li></ul><div class="track-footer">МАСШТАБИРУЙ СВОИ НАВЫКИ</div></article>
+        <article class="track" data-num="03"><div class="tag">ПРОДВИНУТЫЙ · СПЕЦИАЛИЗАЦИЯ</div><h3>Level Art<br>как повышение квалификации</h3><p>Прокачай сборку игровых пространств, оптимизацию и оживление уровня.</p><ul><li>PCG и процедурное заполнение окружения</li><li>LOD и подготовка моделей</li><li>Интерактивность через Blueprints</li></ul><div class="track-footer">СОБЕРИ УРОВЕНЬ ЦЕЛИКОМ</div></article>
+      </div>
+    </section>
+
+    <section class="automation" id="automation">
+      <div class="wrap automation-grid">
+        <div><div class="eyebrow">02 / TECH ART</div><h2>Меньше рутины.<br>Больше мира.</h2><p class="automation-copy">Осваивай инструменты, которые помогают ускорить рабочий процесс и собирать сцены эффективнее. С каждой новой сценой будем подключать больше автоматизации и ИИ — там, где они действительно помогают.</p>
+          <ul class="automation-list"><li><span>01</span>Автоматизация экспорта и именования моделей</li><li><span>02</span>Создание LOD для оптимизации моделей</li><li><span>03</span>PCG: автоматическая расстановка травы, деревьев и камней по заданной логике</li><li><span>04</span>Оживление уровня с помощью Blueprints</li></ul></div>
+        <div class="workflow"><div class="workflow-top"><span>SCENE WORKFLOW</span><span>UE / 01—04</span></div><div class="node"><div class="node-icon">3D</div><div><strong>Модели и ассеты</strong><small>экспорт · naming · LOD</small></div></div><div class="wire"></div><div class="node"><div class="node-icon">PCG</div><div><strong>Сборка окружения</strong><small>foliage · процедурная логика</small></div></div><div class="wire"></div><div class="node"><div class="node-icon">BP</div><div><strong>Живой уровень</strong><small>интерактивность · автоматизация</small></div></div><div class="workflow-label"><span>ИЗ РУЧНОЙ РУТИНЫ</span><span>В СИСТЕМНЫЙ WORKFLOW ↗</span></div></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="career">
+      <div class="section-head"><div class="eyebrow num">03 / SOFT SKILLS</div><div><h2>Навык важно не только освоить.<br>Его нужно показать.</h2><p>Разберём, как упаковать опыт, находить проекты и понятно рассказывать заказчикам, чем ты можешь быть полезен.</p></div></div>
+      <div class="two-col">
+        <article class="soft-card"><div class="tag">ПОРТФОЛИО И ПОЗИЦИОНИРОВАНИЕ</div><h3>Покажи, что умеешь</h3><p>Собери портфолио, которое помогает заказчику быстро понять твой уровень и специализацию.</p><ul class="questions"><li>Как собрать сильное и понятное портфолио?</li><li>Как позиционировать себя как специалиста?</li><li>Что писать клиентам и студиям?</li></ul></article>
+        <article class="soft-card"><div class="tag">КЛИЕНТЫ И ПРЕДЛОЖЕНИЯ</div><h3>Найди свою аудиторию</h3><p>Научись искать долгосрочное сотрудничество и быстро откликаться на разовые фриланс-заказы.</p><ul class="questions"><li>Где искать клиентов на постоянной основе?</li><li>Как находить разовые заказы на фрилансе?</li><li>Как составлять оффер под задачу и потребности заказчика?</li></ul></article>
+      </div>
+    </section>
+
+    <section class="wrap" id="support">
+      <div class="community">
+        <div><div class="eyebrow">04 / СООБЩЕСТВО</div><h2>Учишься не в одиночку.</h2><p>Обратная связь и практика на протяжении обучения помогут довести работу до результата и увидеть свой прогресс.</p></div>
+        <ul class="benefits"><li><span class="benefit-num">01</span><div><strong>Обратная связь от Игоря</strong><small>Поддержка на протяжении всего обучения</small></div></li><li><span class="benefit-num">02</span><div><strong>Проверка итоговых сцен</strong><small>Разбор работ и направления для роста</small></div></li><li><span class="benefit-num">03</span><div><strong>Конкурсы на лучшие работы</strong><small>Дополнительная мотивация и возможность показать результат</small></div></li><li><span class="benefit-num">04</span><div><strong>Возможность попасть в команду</strong><small>Для тех, кто покажет сильный результат — возможность поработать с Игорем</small></div></li></ul>
+      </div>
+    </section>
+
+    <section class="final"><div class="wrap"><div class="eyebrow" style="justify-content:center">СЛЕДУЮЩИЙ ШАГ — ТВОЙ</div><h2>От первой логики —<br>к целому игровому миру.</h2><p>Выбери направление под свой опыт и собери проект, который покажет, на что ты способен.</p><a class="btn" href="#program">Посмотреть направления <span>↗</span></a></div></section>
+  </main>
+  <footer class="wrap"><span>3D-ПРАКТИКУМ / UNREAL ENGINE</span><span>ПРОГРАММА ОБУЧЕНИЯ</span><span>2026</span></footer>
+</body>
+</html>
